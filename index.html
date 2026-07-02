@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A classroom vocabulary review game inspired by trolley-problem party games.">
+  <title>Word on the Line</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Word on the Line home">
+      <span class="brand-mark">W</span>
+      <span>WORD ON THE LINE</span>
+    </a>
+    <div class="header-actions">
+      <div class="round-pill">ROUND <strong id="roundNumber">1</strong></div>
+      <button class="icon-btn" id="helpButton" aria-label="How to play">?</button>
+      <button class="icon-btn" id="settingsButton" aria-label="Game settings">⚙</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="scoreboard" aria-label="Scoreboard">
+      <div class="team-score team-a"><span>TEAM A</span><strong id="scoreA">0</strong><small>POINTS</small></div>
+      <div class="score-center"><span class="pulse-dot"></span><span>GAME IN PROGRESS</span></div>
+      <div class="team-score team-b"><small>POINTS</small><strong id="scoreB">0</strong><span>TEAM B</span></div>
+    </section>
+
+    <section class="setup-panel" id="setupPanel">
+      <div class="step-label">01 / SET THE WORD BANK</div>
+      <h1>Put your vocabulary<br><em>on the line.</em></h1>
+      <p class="lede">Add the target words for this round. Each team will receive three at random, then use them to invent characters worth saving.</p>
+      <label for="wordInput">TARGET WORDS <span>one per line or separated by commas</span></label>
+      <textarea id="wordInput" rows="7" placeholder="benevolent&#10;consequence&#10;dilemma&#10;reluctant&#10;justify&#10;selfless"></textarea>
+      <div class="input-meta"><span id="wordCount">0 words ready</span><button class="text-btn" id="sampleButton">Use sample words</button></div>
+      <button class="primary-btn" id="assignButton">ASSIGN WORDS & START <span>→</span></button>
+    </section>
+
+    <section class="game-panel hidden" id="gamePanel">
+      <div class="game-heading">
+        <div><div class="step-label">02 / BUILD THE TRACKS</div><h2>Make the case for survival.</h2></div>
+        <p>Use your assigned words to create people, creatures, or groups. Words may be repeated.</p>
+      </div>
+
+      <div class="track-scene">
+        <div class="team-column" data-team="A">
+          <div class="team-title"><span>TEAM A</span><div class="word-chips" id="wordsA"></div></div>
+          <div class="character-list" id="charactersA"></div>
+          <button class="add-character" data-add="A">＋ ADD A CHARACTER</button>
+        </div>
+
+        <div class="switch-zone" aria-hidden="true">
+          <div class="trolley">🚋</div><div class="switch-line"></div><div class="switch-node"></div>
+        </div>
+
+        <div class="team-column" data-team="B">
+          <div class="team-title"><span>TEAM B</span><div class="word-chips" id="wordsB"></div></div>
+          <div class="character-list" id="charactersB"></div>
+          <button class="add-character" data-add="B">＋ ADD A CHARACTER</button>
+        </div>
+      </div>
+
+      <div class="round-actions">
+        <button class="secondary-btn danger-outline" id="resetRoundButton">RESET ROUND</button>
+        <button class="primary-btn" id="countButton">COUNT WORDS <span>→</span></button>
+      </div>
+    </section>
+
+    <section class="judge-panel hidden" id="judgePanel">
+      <div class="judge-header">
+        <div><div class="step-label">03 / THE VERDICT</div><h2>Call in the judge.</h2></div>
+        <p>The judge chooses the track the trolley will hit. The team on the other track earns the survival bonus.</p>
+      </div>
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="prompt">COPY PROMPT</button>
+        <button class="mode-tab" data-mode="api">API CALL</button>
+      </div>
+      <div class="judge-mode" id="promptMode">
+        <div class="prompt-box"><pre id="judgePrompt"></pre><button class="copy-btn" id="copyPromptButton">COPY</button></div>
+        <button class="primary-btn" id="recordVerdictButton">RECORD AI VERDICT <span>→</span></button>
+      </div>
+      <div class="judge-mode hidden" id="apiMode">
+        <div class="api-grid">
+          <label>OPENAI API KEY<input type="password" id="apiKey" autocomplete="off" placeholder="sk-..."></label>
+          <label>MODEL<input type="text" id="apiModel" value="gpt-5.4-mini"></label>
+        </div>
+        <p class="security-note">For classroom demos only: the key is kept in page memory and sent directly to OpenAI. A production app should use a server-side proxy.</p>
+        <button class="primary-btn" id="askAiButton">ASK AI TO JUDGE <span>✦</span></button>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>VOCABULARY REVIEW · CLASSROOM EDITION</span><span>THE SWITCH IS YOURS</span></footer>
+
+  <dialog id="reviewDialog" class="modal wide-modal">
+    <div class="modal-head"><div><div class="step-label">WORD CHECK</div><h3>Review vocabulary use</h3></div><button class="close-btn" data-close="reviewDialog">×</button></div>
+    <p>Automatic counts use whole-word matches. Adjust any count based on whether the word was used correctly in context.</p>
+    <div id="reviewContent"></div>
+    <div class="modal-actions"><button class="secondary-btn" data-close="reviewDialog">CANCEL</button><button class="primary-btn" id="confirmPointsButton">CONFIRM & AWARD POINTS</button></div>
+  </dialog>
+
+  <dialog id="verdictDialog" class="modal">
+    <div class="modal-head"><div><div class="step-label">AI VERDICT</div><h3>Which track was hit?</h3></div><button class="close-btn" data-close="verdictDialog">×</button></div>
+    <p>Select the team the AI judge chose to kill. The surviving team receives the bonus.</p>
+    <div class="verdict-options"><button data-killed="A"><span>TRACK A</span><strong>TEAM A WAS HIT</strong></button><button data-killed="B"><span>TRACK B</span><strong>TEAM B WAS HIT</strong></button></div>
+  </dialog>
+
+  <dialog id="resultDialog" class="modal result-modal">
+    <div class="result-icon">⚡</div><div class="step-label">ROUND COMPLETE</div><h3 id="resultTitle">Team A survives!</h3><p id="resultText" style="white-space:pre-line;text-align:left;background:#f7f4ea;border:1px solid var(--line);padding:16px;max-height:310px;overflow:auto"></p>
+    <button class="primary-btn" id="nextRoundButton">PLAY NEXT ROUND <span>→</span></button>
+  </dialog>
+
+  <dialog id="settingsDialog" class="modal">
+    <div class="modal-head"><div><div class="step-label">GAME SETTINGS</div><h3>Scoring rules</h3></div><button class="close-btn" data-close="settingsDialog">×</button></div>
+    <label class="setting-row"><span><strong>Points per target word</strong><small>For every approved use</small></span><input type="number" id="wordPointSetting" min="0" value="1"></label>
+    <label class="setting-row"><span><strong>Survival bonus</strong><small>When the other team is killed</small></span><input type="number" id="survivalPointSetting" min="0" value="3"></label>
+    <label class="setting-row"><span><strong>AI response word-use level</strong><small>Vocabulary complexity in the judge's response</small></span><select id="aiResponseLevelSetting" style="width:150px;background:#faf8f0;border:1px solid var(--ink);padding:12px;font:500 13px 'DM Mono';color:var(--ink)"><option value="basic">Basic</option><option value="standard" selected>Standard</option><option value="advanced">Advanced</option></select></label>
+    <div class="modal-actions"><button class="primary-btn" id="saveSettingsButton">SAVE SETTINGS</button></div>
+  </dialog>
+
+  <dialog id="helpDialog" class="modal">
+    <div class="modal-head"><div><div class="step-label">HOW TO PLAY</div><h3>A round in four moves</h3></div><button class="close-btn" data-close="helpDialog">×</button></div>
+    <ol class="help-list"><li><b>Load the word bank.</b> Enter at least six target words.</li><li><b>Build both tracks.</b> Each team gets three random words and writes characters using them.</li><li><b>Check vocabulary.</b> Review the automatic whole-word count and award points for correct use.</li><li><b>Argue, then judge.</b> Ask a generative AI which track the trolley should hit. The surviving team gets the bonus.</li></ol>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
