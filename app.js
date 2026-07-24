@@ -7,7 +7,7 @@ const state = {
   settings: { wordPoints: 1, survivalPoints: 3, aiResponseLevel: 'standard' }, vocabAwarded: false
 };
 
-const sampleWords = ['benevolent', 'consequence', 'dilemma', 'reluctant', 'justify', 'selfless', 'compromise', 'inevitable', 'reckless', 'persuade'];
+const sampleWords = ['benevolent', 'consequence', 'dilemma', 'reluctant', 'justify', 'selfless', 'compromise', 'inevitable', 'reckless'];
 
 function parseWords() {
   return [...new Set($('#wordInput').value.split(/[\n,;]+/).map(w => w.trim()).filter(Boolean))];
